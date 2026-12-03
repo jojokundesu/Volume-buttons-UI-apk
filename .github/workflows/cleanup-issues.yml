@@ -1,6 +1,9 @@
 name: Cleanup Debug Issues
 
 on:
+  push:
+    branches:
+      - "arena/**"
   workflow_dispatch:
 
 permissions:
