@@ -368,6 +368,7 @@ class QuickPanelController(
 
         val badge = TextView(context)
         badge.textSize = 11f
+        badge.maxWidth = dp(300f)
         badge.setTextColor(Color.parseColor("#FFB020"))
         badge.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
         val badgeBg = GradientDrawable()
@@ -599,7 +600,7 @@ class QuickPanelController(
                     ).show()
                 } else {
                     volumeBadge?.text =
-                        "All volume methods blocked — choose an engine in app settings"
+                        "All volume engines blocked — change engine in settings"
                     volumeBadge?.visibility = View.VISIBLE
                 }
             }

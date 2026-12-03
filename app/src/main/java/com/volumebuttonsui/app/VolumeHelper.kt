@@ -178,7 +178,9 @@ class VolumeHelper(private val context: Context) {
             val attemptStart = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             if (tryEngine(engine, AudioManager.STREAM_MUSIC, target, attemptStart)) {
                 val after = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-                prefs.lastWorkingVolumeMethod = engine.prefValue
+                if (prefs.lastWorkingVolumeMethod != engine.prefValue) {
+                    prefs.lastWorkingVolumeMethod = engine.prefValue
+                }
                 return VolumeResult(true, engine.label, before, after, target)
             }
         }
