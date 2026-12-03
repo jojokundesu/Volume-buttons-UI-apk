@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Left capsule track -->
+    <path
+        android:fillColor="#4D000000"
+        android:pathData="M38,20 C32.5,20 28,24.5 28,30 L28,78 C28,83.5 32.5,88 38,88 C43.5,88 48,83.5 48,78 L48,30 C48,24.5 43.5,20 38,20 Z" />
+    <!-- Right capsule track -->
+    <path
+        android:fillColor="#4D000000"
+        android:pathData="M70,20 C64.5,20 60,24.5 60,30 L60,78 C60,83.5 64.5,88 70,88 C75.5,88 80,83.5 80,78 L80,30 C80,24.5 75.5,20 70,20 Z" />
+
+    <!-- Left white fill: ~72% -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M28,39 L48,39 L48,78 C48,83.5 43.5,88 38,88 C32.5,88 28,83.5 28,78 Z" />
+    <!-- Right white fill: ~40% -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M60,61 L80,61 L80,78 C80,83.5 75.5,88 70,88 C64.5,88 60,83.5 60,78 Z" />
+
+    <!-- Speaker icon on the left filled pill -->
+    <path
+        android:fillColor="#1C1C1E"
+        android:pathData="M31,70 L34,70 L38,66 L38,78 L34,74 L31,74 Z" />
+    <path
+        android:pathData="M41,68 C43,70 43,74 41,76"
+        android:strokeColor="#1C1C1E"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" />
+
+    <!-- Magenta indicator edge strip on the right pill's left margin -->
+    <path
+        android:fillColor="#B8298A"
+        android:pathData="M56.5,34 C55.8,34 55.3,34.6 55.3,35.3 L55.3,72.7 C55.3,73.4 55.8,74 56.5,74 C57.2,74 57.7,73.4 57.7,72.7 L57.7,35.3 C57.7,34.6 57.2,34 56.5,34 Z" />
+
+    <!-- Subtle volume up/down accent above the right pill -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,13 L70,9 L74,13"
+        android:strokeColor="#99FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,30 L70,34 L74,30"
+        android:strokeColor="#66FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+</vector>

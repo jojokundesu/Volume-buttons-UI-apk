@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">volume buttons UI</string>
+    <string name="accessibility_service_label">volume buttons UI Edge Service</string>
+    <string name="accessibility_description">Shows a slim edge handle and a quick volume/brightness panel over other apps. It does not read screen content and does not listen to app events.</string>
+    <string name="accessibility_summary">Edge volume and brightness controls</string>
+</resources>
