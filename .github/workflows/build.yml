@@ -67,11 +67,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set +e
           if gh release view v1.0.0 --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.0.0 volume-buttons-UI.apk --clobber --repo "${{ github.repository }}"
+            gh release upload v1.0.0 volume-buttons-UI.apk --clobber --repo "${{ github.repository }}" > release.log 2>&1
           else
             gh release create v1.0.0 volume-buttons-UI.apk \
               --repo "${{ github.repository }}" \
               --title "volume buttons UI v1.0.0" \
-              --notes "Ultra-lightweight native Kotlin volume/brightness edge overlay. Min Android 9 (API 28), target Android 14 (API 34)."
+              --notes "Ultra-lightweight native Kotlin volume/brightness edge overlay. Min Android 9 (API 28), target Android 14 (API 34)." > release.log 2>&1
           fi
+          code=$?
+          cat release.log
+          if [ $code -ne 0 ]; then
+            gh issue create --repo "${{ github.repository }}" \
+              --title "Release failure (run ${{ github.run_id }})" \
+              --body-file release.log || true
+          fi
+          exit $code
