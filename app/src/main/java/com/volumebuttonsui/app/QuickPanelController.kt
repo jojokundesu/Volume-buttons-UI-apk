@@ -124,9 +124,25 @@ class QuickPanelController(
         try {
             wm.addView(rootView, p)
         } catch (_: Exception) {
-            showing = false
-            root = null
-            return
+            // Some OEM builds reject blur-behind on accessibility overlays.
+            // Retry once with the safe translucent scrim.
+            if (blurActive) {
+                blurActive = false
+                p.flags = p.flags and WindowManager.LayoutParams.FLAG_BLUR_BEHIND.inv()
+                p.blurBehindRadius = 0
+                scrimView.setBackgroundColor(Color.parseColor("#BD0B0C12"))
+                try {
+                    wm.addView(rootView, p)
+                } catch (_: Exception) {
+                    showing = false
+                    root = null
+                    return
+                }
+            } else {
+                showing = false
+                root = null
+                return
+            }
         }
 
         scrimView.alpha = 0f
@@ -497,6 +513,7 @@ class QuickPanelController(
     }
 
     private fun refreshAll() {
+        volume.resetStepCache()
         brightnessPill?.value = brightness.readNormalized()
         updateAutoChip()
         currentStream = volume.activeStream()
@@ -508,6 +525,7 @@ class QuickPanelController(
     }
 
     private fun refreshVolumes() {
+        volume.resetStepCache()
         volumePill?.let { pill ->
             if (!pill.isDragging) {
                 pill.steps = volume.maxStep(currentStream)
