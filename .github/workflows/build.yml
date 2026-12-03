@@ -27,7 +27,22 @@ jobs:
           gradle-version: "8.7"
 
       - name: Build release APK
-        run: gradle assembleRelease --stacktrace
+        run: |
+          set +e
+          gradle assembleRelease --stacktrace > build.log 2>&1
+          code=$?
+          tail -n 80 build.log
+          exit $code
+
+      - name: Report failure log
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -c 60000 build.log > build-tail.log
+          gh issue create --repo "${{ github.repository }}" \
+            --title "CI build failure (run ${{ github.run_id }})" \
+            --body-file build-tail.log
 
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk volume-buttons-UI.apk
