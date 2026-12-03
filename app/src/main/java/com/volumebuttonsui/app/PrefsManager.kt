@@ -91,6 +91,16 @@ class PrefsManager private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_HAPTIC, true)
         set(value) = prefs.edit().putBoolean(KEY_HAPTIC, value).apply()
 
+    /** Selected ColorOS volume engine: auto / relative / accessibility / system_ui / standard. */
+    var volumeMethod: String
+        get() = prefs.getString(KEY_VOLUME_METHOD, "auto") ?: "auto"
+        set(value) = prefs.edit().putString(KEY_VOLUME_METHOD, value).apply()
+
+    /** Last engine that actually moved STREAM_MUSIC (used to fast-path Auto). */
+    var lastWorkingVolumeMethod: String
+        get() = prefs.getString(KEY_LAST_VOLUME_METHOD, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_LAST_VOLUME_METHOD, value).apply()
+
     fun reset() {
         prefs.edit().clear().apply()
     }
@@ -108,6 +118,8 @@ class PrefsManager private constructor(context: Context) {
         private const val KEY_SLIDE_VOLUME = "gesture_slide_volume"
         private const val KEY_LONG_PRESS_SHOT = "gesture_long_press_shot"
         private const val KEY_HAPTIC = "haptic"
+        private const val KEY_VOLUME_METHOD = "volume_method"
+        private const val KEY_LAST_VOLUME_METHOD = "last_working_volume_method"
 
         @Volatile
         private var instance: PrefsManager? = null

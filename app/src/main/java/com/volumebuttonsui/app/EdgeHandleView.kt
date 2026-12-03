@@ -222,7 +222,6 @@ class EdgeHandleView(
                         sliding = true
                         stream = volume.activeStream()
                         startVolume = volume.read(stream)
-                        volume.resetStepCache()
                         handler.removeCallbacks(longPressRunnable)
                     }
                     val travel = lengthPx.coerceAtLeast(dp(48f))
@@ -240,7 +239,6 @@ class EdgeHandleView(
                 handler.removeCallbacks(longPressRunnable)
                 if (sliding) {
                     sliding = false
-                    volume.resetStepCache()
                     scheduleToastHide()
                 } else if (!moved && !longPressFired && !triggered && prefs.tapOpen) {
                     haptic(HapticFeedbackConstants.CONTEXT_CLICK)
@@ -253,7 +251,6 @@ class EdgeHandleView(
                 handler.removeCallbacks(longPressRunnable)
                 if (sliding) {
                     sliding = false
-                    volume.resetStepCache()
                     scheduleToastHide()
                 }
                 return true

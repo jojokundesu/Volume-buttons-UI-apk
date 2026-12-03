@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -58,6 +59,7 @@ class QuickPanelController(
     private var autoChip: ChipView? = null
     private var soundTile: SquircleTileView? = null
     private var expandButton: IconCapsuleView? = null
+    private var volumeBadge: TextView? = null
 
     private val fadeTargets = mutableListOf<View>()
     private val streamPills = LinkedHashMap<Int, VerticalPillSliderView>()
@@ -339,6 +341,49 @@ class QuickPanelController(
         gearLp.rightMargin = dp(20f)
         rootView.addView(gear, gearLp)
         fadeTargets.add(gear)
+
+        // Quick ColorOS volume-engine probe. The result badge only appears
+        // when every background method is blocked by the OS.
+        val testButton = TextView(context)
+        testButton.text = "VOL TEST"
+        testButton.textSize = 9f
+        testButton.setTextColor(Color.parseColor("#E6FFFFFF"))
+        testButton.setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
+        val testBg = GradientDrawable()
+        testBg.shape = GradientDrawable.RECTANGLE
+        testBg.cornerRadius = dp(14f).toFloat()
+        testBg.setColor(Color.parseColor("#33000000"))
+        testButton.background = testBg
+        testButton.isClickable = true
+        testButton.setOnClickListener { runVolumeCompatibilityTest() }
+        val testLp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.START
+        )
+        testLp.topMargin = dp(20f)
+        testLp.leftMargin = dp(20f)
+        rootView.addView(testButton, testLp)
+        fadeTargets.add(testButton)
+
+        val badge = TextView(context)
+        badge.textSize = 11f
+        badge.setTextColor(Color.parseColor("#FFB020"))
+        badge.setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+        val badgeBg = GradientDrawable()
+        badgeBg.shape = GradientDrawable.RECTANGLE
+        badgeBg.cornerRadius = dp(14f).toFloat()
+        badgeBg.setColor(Color.parseColor("#E612131A"))
+        badge.background = badgeBg
+        badge.visibility = View.GONE
+        val badgeLp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        )
+        badgeLp.bottomMargin = dp(48f)
+        rootView.addView(badge, badgeLp)
+        volumeBadge = badge
     }
 
     private fun buildMixer(landscape: Boolean): View {
@@ -513,7 +558,6 @@ class QuickPanelController(
     }
 
     private fun refreshAll() {
-        volume.resetStepCache()
         brightnessPill?.value = brightness.readNormalized()
         updateAutoChip()
         currentStream = volume.activeStream()
@@ -525,7 +569,6 @@ class QuickPanelController(
     }
 
     private fun refreshVolumes() {
-        volume.resetStepCache()
         volumePill?.let { pill ->
             if (!pill.isDragging) {
                 pill.steps = volume.maxStep(currentStream)
@@ -540,6 +583,27 @@ class QuickPanelController(
                 pill.muted = volume.isMuted(stream)
             }
         }
+    }
+
+    private fun runVolumeCompatibilityTest() {
+        Thread {
+            val result = volume.testBackgroundVolume()
+            handler.post {
+                if (!showing) return@post
+                if (result.success) {
+                    volumeBadge?.visibility = View.GONE
+                    Toast.makeText(
+                        context,
+                        "Active Engine: ${result.methodName} — Moved ${result.before} → ${result.after}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    volumeBadge?.text =
+                        "All volume methods blocked — choose an engine in app settings"
+                    volumeBadge?.visibility = View.VISIBLE
+                }
+            }
+        }.start()
     }
 
     fun captureScreenshot() {
@@ -590,6 +654,7 @@ class QuickPanelController(
         autoChip = null
         soundTile = null
         expandButton = null
+        volumeBadge = null
         fadeTargets.clear()
         streamPills.clear()
         expanded = false

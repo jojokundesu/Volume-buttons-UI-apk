@@ -52,6 +52,8 @@ class MainActivity : Activity() {
     private lateinit var slideSwitch: Switch
     private lateinit var longPressSwitch: Switch
     private lateinit var hapticSwitch: Switch
+    private lateinit var volumeTestStatus: TextView
+    private val volumeMethodRows = mutableListOf<Pair<VolumeMethod, TextView>>()
 
     private val swatches = mutableListOf<Pair<View, String>>()
 
@@ -195,6 +197,48 @@ class MainActivity : Activity() {
             }
         )
         container.addView(permissionsCard)
+
+        // ColorOS / Realme UI background volume compatibility
+        container.addView(sectionTitle("Volume Compatibility (Realme / ColorOS)"))
+        val volumeCard = card()
+        val volumeInfo = label(
+            "If ColorOS ignores background media volume, pick another engine. " +
+                "Auto tries each method and locks onto the first one that moves STREAM_MUSIC.",
+            12f,
+            secondaryText,
+            bold = false
+        )
+        volumeInfo.setPadding(0, 0, 0, dp(8f))
+        volumeCard.addView(volumeInfo)
+
+        volumeMethodRows.clear()
+        VolumeMethod.values().forEach { method ->
+            val row = TextView(this)
+            row.text = method.label
+            row.textSize = 13f
+            row.setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            row.isClickable = true
+            row.setOnClickListener {
+                prefs.volumeMethod = method.prefValue
+                updateVolumeMethodRows()
+            }
+            val rowLp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            rowLp.topMargin = dp(6f)
+            volumeCard.addView(row, rowLp)
+            volumeMethodRows.add(method to row)
+        }
+        updateVolumeMethodRows()
+
+        volumeCard.addView(
+            actionButton("Test Background Volume") { runVolumeCompatibilityTest() }
+        )
+        volumeTestStatus = label("Not tested yet.", 12f, secondaryText, bold = false)
+        volumeTestStatus.setPadding(0, dp(10f), 0, 0)
+        volumeCard.addView(volumeTestStatus)
+        container.addView(volumeCard)
 
         // Edge customization
         container.addView(sectionTitle("Edge Slider"))
@@ -476,6 +520,33 @@ class MainActivity : Activity() {
     private fun setSide(side: String) {
         prefs.edgeSide = side
         updateSideButtons()
+    }
+
+    private fun updateVolumeMethodRows() {
+        val selected = prefs.volumeMethod
+        volumeMethodRows.forEach { (method, row) ->
+            val active = method.prefValue == selected
+            row.background = rounded(
+                if (active) accent else Color.parseColor("#242733"),
+                10f
+            )
+            row.setTextColor(if (active) Color.WHITE else secondaryText)
+        }
+    }
+
+    private fun runVolumeCompatibilityTest() {
+        volumeTestStatus.text = "Testing background STREAM_MUSIC…"
+        Thread {
+            val result = VolumeHelper(applicationContext).testBackgroundVolume()
+            runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                volumeTestStatus.text = if (result.success) {
+                    "Active Engine: ${result.methodName} — Moved ${result.before} → ${result.after}"
+                } else {
+                    "All methods blocked — STREAM_MUSIC stayed at ${result.before}. Try another engine."
+                }
+            }
+        }.start()
     }
 
     private fun seekBar(
